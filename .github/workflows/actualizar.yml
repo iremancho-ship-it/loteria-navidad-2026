@@ -1,0 +1,44 @@
+name: Actualizar Lotería de Navidad
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-loteria
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: pip install requests beautifulsoup4
+
+      - name: Consultar resultados
+        run: python comprobar_loteria.py
+
+      - name: Guardar resultados
+        run: |
+          if git diff --quiet -- resultados.json; then
+            echo "Sin cambios en los resultados"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add resultados.json
+            git commit -m "Actualizar resultados de lotería"
+            git push
+          fi
