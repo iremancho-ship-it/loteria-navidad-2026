@@ -29,7 +29,7 @@ jobs:
         run: pip install requests beautifulsoup4
 
       - name: Consultar resultados
-        run: python comprobar_loteria.py
+        run: python comprobar_loteria_rtve.py
 
       - name: Guardar resultados
         run: |
